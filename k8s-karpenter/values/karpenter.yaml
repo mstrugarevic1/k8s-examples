@@ -1,0 +1,14 @@
+# scripts/install.sh sets settings.clusterName and settings.interruptionQueue.
+replicas: 2
+
+serviceAccount:
+  name: karpenter
+
+controller:
+  resources:
+    requests:
+      cpu: "1"
+      memory: 1Gi
+    limits:
+      cpu: "1"
+      memory: 1Gi

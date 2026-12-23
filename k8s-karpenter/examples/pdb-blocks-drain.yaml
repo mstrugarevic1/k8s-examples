@@ -1,0 +1,39 @@
+---
+# One replica, one must stay up: eviction is never allowed and a drain does not finish.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdb-blocks-drain
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pdb-blocks-drain
+  template:
+    metadata:
+      labels:
+        app: pdb-blocks-drain
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: pause
+          image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+          resources:
+            requests:
+              cpu: 100m
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-blocks-drain
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: pdb-blocks-drain

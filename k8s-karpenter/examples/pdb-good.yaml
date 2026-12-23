@@ -1,0 +1,39 @@
+---
+# Three replicas, one may be down: a drain moves the pods one at a time.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdb-good
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pdb-good
+  template:
+    metadata:
+      labels:
+        app: pdb-good
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: pause
+          image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+          resources:
+            requests:
+              cpu: 100m
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-good
+  namespace: default
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: pdb-good
