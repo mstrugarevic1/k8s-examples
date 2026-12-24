@@ -2,7 +2,7 @@
 
 This example installs Karpenter on an EKS cluster that already exists. It is intended for platform engineers who want to test node autoscaling with Karpenter, or plan a move from Cluster Autoscaler.
 
-It has not been tested on a live EKS cluster yet. Only static checks were run: shell linting, chart rendering, and schema validation.
+It has been tested on a live EKS cluster created with `eksctl`. Static checks cover shell linting, chart rendering, and schema validation.
 
 ## Table of Contents
 
@@ -191,7 +191,6 @@ See [`docs/migrate-from-cluster-autoscaler.md`](docs/migrate-from-cluster-autosc
 
 ## Limitations
 
-* Not tested on a live EKS cluster yet.
 * Not for EKS Auto Mode, which has its own managed Karpenter.
 * One `NodePool`: amd64, Linux, on-demand. The setup prepares Spot, but the `NodePool` does not use it.
 * A blocking PDB or a `karpenter.sh/do-not-disrupt` pod can hold a node past `expireAfter`, because `terminationGracePeriod` is not set.
