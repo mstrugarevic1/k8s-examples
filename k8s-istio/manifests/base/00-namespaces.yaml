@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    # A revision tag, not a version. The upgrade moves the tag.
+    istio.io/rev: mesh-stable
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: legacy

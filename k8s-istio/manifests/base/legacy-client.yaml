@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: legacy-client
+  namespace: legacy
+  labels:
+    app.kubernetes.io/name: legacy-client
+    app.kubernetes.io/part-of: k8s-istio
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacy-client
+  namespace: legacy
+  labels:
+    app.kubernetes.io/name: legacy-client
+    app.kubernetes.io/part-of: k8s-istio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: legacy-client
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: legacy-client
+        app.kubernetes.io/part-of: k8s-istio
+    spec:
+      serviceAccountName: legacy-client
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi

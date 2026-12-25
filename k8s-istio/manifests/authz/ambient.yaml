@@ -1,0 +1,98 @@
+# No rules, so the waypoint needs an explicit rule for every request.
+# Not namespace-wide: that would also block traffic from the waypoint.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: shop
+spec:
+  targetRefs:
+    - kind: Gateway
+      group: gateway.networking.k8s.io
+      name: waypoint
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  targetRefs:
+    - kind: Service
+      group: ""
+      name: orders
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/shop/sa/frontend"]
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+    - from:
+        - source:
+            principals: ["cluster.local/ns/shop/sa/reports"]
+      to:
+        - operation:
+            methods: ["GET"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: inventory
+  namespace: shop
+spec:
+  targetRefs:
+    - kind: Service
+      group: ""
+      name: inventory
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/shop/sa/frontend"]
+      to:
+        - operation:
+            methods: ["GET"]
+    - from:
+        - source:
+            principals: ["cluster.local/ns/shop/sa/orders"]
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: payments
+  namespace: shop
+spec:
+  targetRefs:
+    - kind: Service
+      group: ""
+      name: payments
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/shop/sa/orders"]
+      to:
+        - operation:
+            methods: ["POST"]
+---
+# Enforced by ztunnel: callers cannot go around the waypoint.
+# The waypoint pod must not have the part-of label.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: only-from-waypoint
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: k8s-istio
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/shop/sa/waypoint"]
