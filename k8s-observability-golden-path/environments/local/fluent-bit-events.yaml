@@ -26,12 +26,20 @@ config:
         Kube_URL          https://kubernetes.default.svc
         Kube_CA_File      /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
         Kube_Token_File   /var/run/secrets/kubernetes.io/serviceaccount/token
+        DB                /fluent-bit/state/events.db
   filters: |
     [FILTER]
         Name                lua
         Match               kube.events
         script              /fluent-bit/scripts/labels.lua
         call                event_labels
+# Remembers sent Events, so a reconnect to the API server does not send them again.
+extraVolumes:
+  - name: state
+    emptyDir: {}
+extraVolumeMounts:
+  - name: state
+    mountPath: /fluent-bit/state
 resources:
   requests:
     cpu: 10m

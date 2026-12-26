@@ -801,7 +801,7 @@
             "gradientMode": "none",
             "spanNulls": false,
             "insertNulls": false,
-            "showPoints": "never",
+            "showPoints": "always",
             "pointSize": 4,
             "stacking": {
               "mode": "none",

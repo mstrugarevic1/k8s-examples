@@ -269,7 +269,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(((time() - kube_pod_created{namespace=~\"$namespace\"}) > $pending_threshold) * on(namespace,pod) group_left() (kube_pod_status_phase{namespace=~\"$namespace\",phase=\"Pending\"} == 1)) or vector(0)",
+          "expr": "count(((time() - kube_pod_created{namespace=~\"$namespace\"}) > $pending_threshold) * on(namespace,pod) group_left() (kube_pod_status_phase{namespace=~\"$namespace\",phase=\"Pending\"} == 1)) or vector(0)",
           "instant": true
         }
       ],
