@@ -1,6 +1,6 @@
 # Kubernetes Observability Golden Path
 
-## Contents
+## Table of Contents
 
 - **Overview:** [Purpose](#purpose), [Architecture](#architecture), [What It Installs](#what-it-installs)
 - **Get started:** [Requirements](#requirements), [Quick Start](#quick-start), [Demo and Tests](#demo-and-tests), [Cleanup](#cleanup)
