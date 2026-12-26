@@ -11,6 +11,19 @@ export LOKI_OBJECT_STORE_REGION=<region>
 
 Use workload identity or a Secret managed outside Git for credentials.
 
-vmalert runs as a single replica. For duplicate-free high availability, run a second replica behind deduplication as described in the VictoriaMetrics vmalert documentation.
+## Before You Use It in Production
 
-Live validation (`make test`) supports the kind and local profiles only; the production profile exposes the query API through `vmselect` instead of `vmsingle`.
+This profile is a starting point. It is rendered by `make validate`, but it has not been tested on a production cluster.
+
+| Area | Current state | What to add |
+| --- | --- | --- |
+| Testing | `make test` supports only the `kind` and `local` profiles | Install it on a staging cluster and check metrics, logs, Events, and alerts |
+| Alerts | The `"null"` receiver drops all notifications | Slack, email, or PagerDuty, see [Alert routing](../README.md#alert-routing-and-notifications) |
+| Grafana access | No Ingress, TLS, or SSO | Ingress with TLS, and SSO through your identity provider |
+| Grafana database | SQLite, one replica | An external PostgreSQL or MySQL database, if you need more than one replica |
+| Loki access | `auth_enabled: false`, no NetworkPolicy | A NetworkPolicy that allows only Fluent Bit, Grafana, and vmagent |
+| Scheduling | No anti-affinity rules for `vmstorage` | Anti-affinity or topology spread across nodes and zones |
+| vmalert | One replica | A second replica with alert deduplication, as described in the VictoriaMetrics documentation |
+| Backups | No VictoriaMetrics backup | `vmbackup` to object storage, and a tested restore |
+| Installation | Default rules are downloaded from GitHub during installation | A mirror or vendored rules, if the cluster has no internet access |
+| Sizing | Example requests, storage, and 15-day retention | Values based on your number of nodes, active series, and log volume |

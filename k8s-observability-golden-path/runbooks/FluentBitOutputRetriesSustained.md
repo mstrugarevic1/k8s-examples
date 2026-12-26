@@ -8,7 +8,8 @@ Logs may arrive late; prolonged retries can become drops.
 
 ## Verification commands
 ```bash
-kubectl -n observability logs -l app.kubernetes.io/name=fluent-bit --tail=100
+# Covers fluent-bit (container logs) and fluent-bit-events (Kubernetes Events).
+kubectl -n observability logs -l app.kubernetes.io/name=fluent-bit --prefix --tail=100
 kubectl -n observability get pods -l app.kubernetes.io/name=loki
 ```
 PromQL: `rate(fluentbit_output_retries_total[5m])`

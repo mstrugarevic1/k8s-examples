@@ -1,9 +1,9 @@
 expected_non_empty_panels:
-  - Ready Nodes / Total Nodes
-  - Running / Pending / Failed Pods
-  - Workload Readiness Ratio
+  - Ready Nodes
+  - Pod Phase Trend
+  - Readiness Ratio
   - Log Ingestion Rate
-  - Log Volume by Namespace/Workload
+  - Log Volume by Namespace / Workload
   - Container Log Explorer
   - Scrape Targets Down
   - Metrics Ingestion Rate

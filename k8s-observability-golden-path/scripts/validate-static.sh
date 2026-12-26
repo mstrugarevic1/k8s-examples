@@ -28,7 +28,7 @@ done
 
 echo "==> checking VictoriaMetrics rules"
 for file in rules/*.yaml; do
-  sed -e 's/__NAMESPACE__/observability/g' "$file"
+  sed -e "s/__NAMESPACE__/observability/g" -e "s|__GRAFANA_URL__|${GRAFANA_URL:-http://localhost:3000}|g" "$file"
   echo "---"
 done >"$tmp/vmrules.yaml"
 ruby - "$tmp/vmrules.yaml" "$tmp/rules.yaml" <<'RB'
@@ -40,7 +40,7 @@ RB
 promtool check rules "$tmp/rules.yaml"
 
 echo "==> checking dashboards"
-python3 scripts/validate-dashboards.py --static
+python3 scripts/validate-dashboards.py --static --expected tests/expected-panels.yaml
 
 echo "==> checking YAML and Python syntax"
 python3 -m py_compile scripts/validate-dashboards.py scripts/validate-live.py

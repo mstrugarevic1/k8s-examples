@@ -81,8 +81,6 @@ grafana:
   persistence:
     enabled: true
     size: 10Gi
-  podDisruptionBudget:
-    minAvailable: 1
   resources:
     requests:
       cpu: 200m
@@ -92,9 +90,7 @@ grafana:
       memory: 1Gi
 
 kube-state-metrics:
-  replicas: 2
-  podDisruptionBudget:
-    minAvailable: 1
+  replicas: 1
   resources:
     requests:
       cpu: 100m

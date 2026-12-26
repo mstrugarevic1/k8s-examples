@@ -1,7 +1,7 @@
 kind: DaemonSet
 rbac:
   create: true
-  eventsAccess: true
+  eventsAccess: false
   nodeAccess: false
 service:
   port: 2020
@@ -29,14 +29,6 @@ config:
         Skip_Long_Lines   On
         DB                /var/log/flb_kube.db
         storage.type      filesystem
-
-    [INPUT]
-        Name              kubernetes_events
-        Tag               kube.events
-        Interval_Sec      10
-        Kube_URL          https://kubernetes.default.svc
-        Kube_CA_File      /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        Kube_Token_File   /var/run/secrets/kubernetes.io/serviceaccount/token
   filters: |
     [FILTER]
         Name                kubernetes
@@ -50,12 +42,6 @@ config:
         Match               kube.var.log.containers.*
         script              /fluent-bit/scripts/labels.lua
         call                container_labels
-
-    [FILTER]
-        Name                lua
-        Match               kube.events
-        script              /fluent-bit/scripts/labels.lua
-        call                event_labels
 resources:
   requests:
     cpu: 100m

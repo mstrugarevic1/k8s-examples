@@ -187,16 +187,41 @@ releases:
             function container_labels(tag, ts, record)
               local k = record["kubernetes"] or {}
               local labels = k["labels"] or {}
-              local owner = k["docker_id"] or "unknown"
               record["cluster"] = {{ $cluster | quote }}
               record["environment"] = {{ $environment | quote }}
               record["source"] = "container"
               record["namespace"] = k["namespace_name"] or "unknown"
               record["container"] = k["container_name"] or "unknown"
               record["pod"] = k["pod_name"] or "unknown"
-              record["workload"] = labels["app.kubernetes.io/name"] or labels["app"] or labels["k8s-app"] or labels["app.kubernetes.io/instance"] or owner or "unknown"
+              record["workload"] = labels["app.kubernetes.io/name"] or labels["app"] or labels["k8s-app"] or labels["app.kubernetes.io/instance"] or k["container_name"] or "unknown"
               return 1, ts, record
             end
+        config:
+          outputs: |
+            [OUTPUT]
+                Name                  loki
+                Match                 kube.var.log.containers.*
+                Host                  loki-gateway.{{ $namespace }}.svc.cluster.local
+                Port                  80
+                Labels                cluster=$cluster,environment=$environment,namespace=$namespace,workload=$workload,container=$container,source=$source
+                Structured_Metadata   pod=$pod
+                Retry_Limit           10
+
+  # Kubernetes Events come from the API server, so exactly one pod collects them.
+  - name: fluent-bit-events
+    namespace: {{ $namespace }}
+    createNamespace: true
+    chart: fluent/fluent-bit
+    version: {{ $versions.charts.fluentBit.version }}
+    needs:
+      - {{ $namespace }}/victoria-metrics-k8s-stack
+    values:
+      - environments/{{ $profile }}/fluent-bit-events.yaml
+      - serviceMonitor:
+          enabled: true
+          namespace: {{ $namespace }}
+        luaScripts:
+          labels.lua: |
             function event_labels(tag, ts, record)
               local metadata = record["metadata"] or {}
               local involved = record["involvedObject"] or {}
@@ -210,14 +235,6 @@ releases:
             end
         config:
           outputs: |
-            [OUTPUT]
-                Name                  loki
-                Match                 kube.var.log.containers.*
-                Host                  loki-gateway.{{ $namespace }}.svc.cluster.local
-                Port                  80
-                Labels                cluster=$cluster,environment=$environment,namespace=$namespace,workload=$workload,container=$container,source=$source
-                Structured_Metadata   pod=$pod
-                Retry_Limit           10
             [OUTPUT]
                 Name                  loki
                 Match                 kube.events

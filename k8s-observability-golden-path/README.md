@@ -59,7 +59,7 @@ The dashboards are committed to Git and provisioned automatically. No manual Gra
 
 ## Dashboard Preview
 
-The screenshots below were taken on the previous Prometheus-based revision of this stack. Panel layout is unchanged; the Observability Stack Health dashboard now shows VictoriaMetrics ingestion and storage panels instead of Prometheus TSDB panels.
+The screenshots below were taken on a three-node Kind cluster with the demo workload and the controlled failure fixtures installed.
 
 ### Cluster Health
 
@@ -99,10 +99,16 @@ It does not guarantee that every panel contains data at all times. Some panels r
 
 ## What It Installs
 
+Five Helm releases:
+
 - prometheus-operator-crds: ServiceMonitor and PrometheusRule CRDs, so the Loki and Fluent Bit charts can create ServiceMonitors that the VictoriaMetrics operator converts
 - victoria-metrics-k8s-stack: VictoriaMetrics operator, vmsingle (kind/local) or vmcluster (production), vmagent, vmalert, Alertmanager, Grafana, kube-state-metrics, node-exporter, and the default kube-prometheus rule groups
 - Loki
-- Fluent Bit for container logs and Kubernetes Events
+- `fluent-bit`: container logs, DaemonSet with one pod per node
+- `fluent-bit-events`: Kubernetes Events, Deployment with one replica so that each Event is collected once
+
+Installed by the scripts and Make targets:
+
 - Git-provisioned Grafana folder `Golden Path` with exactly five dashboards
 - Repository-owned recording rules and gap-filling alerts as VMRules
 - Demo workload and live validators
@@ -122,6 +128,7 @@ See [Architecture](docs/architecture.md) for the component diagram and release o
 ## Requirements
 
 - Kubernetes cluster with a default StorageClass, or set `STORAGE_CLASS`
+- `kind` for the Quick Start cluster
 - `kubectl`, `helm`, `helmfile`, `python3`, `jq`, `promtool`, `ruby`
 - `shellcheck` for optional shell linting
 
@@ -130,6 +137,7 @@ See [Architecture](docs/architecture.md) for the component diagram and release o
 ## Quick Start
 
 ```bash
+kind create cluster --name golden-path
 make doctor
 make install PROFILE=kind
 make validate
@@ -161,6 +169,10 @@ By default the production profile installs Alertmanager with the `"null"` receiv
 
 Do not inline SMTP passwords or webhook URLs. Mount a Secret into Alertmanager by listing its name under `alertmanager.spec.secrets` and reference the mounted key with `smtp_auth_password_file` (or `api_url_file` for Slack).
 
+## Limitations
+
+* The `production` profile is not ready to use as it is. See [Before You Use It in Production](docs/production.md#before-you-use-it-in-production).
+
 ## Storage
 
 - VictoriaMetrics kind/local use vmsingle with a PVC (`VM_STORAGE_SIZE`, `VM_RETENTION`).
@@ -173,9 +185,13 @@ Do not inline SMTP passwords or webhook URLs. Mount a Secret into Alertmanager b
 
 ## Configuration Variables
 
-`PROFILE`, `NAMESPACE`, `CLUSTER_NAME`, `ENVIRONMENT`, `STORAGE_CLASS`, `VM_STORAGE_SIZE`, `VM_RETENTION`, `LOKI_STORAGE_SIZE`, `LOKI_RETENTION`, `GRAFANA_STORAGE_SIZE`, `ALERTMANAGER_STORAGE_SIZE`.
+`PROFILE`, `NAMESPACE`, `CLUSTER_NAME`, `ENVIRONMENT`, `STORAGE_CLASS`, `VM_STORAGE_SIZE`, `VM_RETENTION`, `LOKI_STORAGE_SIZE`, `LOKI_RETENTION`, `GRAFANA_STORAGE_SIZE`, `ALERTMANAGER_STORAGE_SIZE`, `GRAFANA_URL`.
 
 `NAMESPACE` defaults to `observability`. If `CLUSTER_NAME` is unset, it is derived from the current Kubernetes context and sanitized for labels. `ENVIRONMENT` is independent from `CLUSTER_NAME`. `cluster` and `environment` are attached to all scraped metrics as vmagent external labels and to rule outputs by vmalert.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `GRAFANA_URL` | `http://localhost:3000` | Base URL for `dashboard_url` in alert annotations |
 
 ## Make Targets
 
@@ -219,6 +235,14 @@ make test
 ```
 
 Failure fixtures are isolated in `golden-path-demo` and do not use absurd CPU or memory requests. `make test` supports the kind and local profiles.
+
+## Cleanup
+
+```bash
+make demo-down
+make uninstall
+kind delete cluster --name golden-path
+```
 
 ## Upgrade Procedure
 
