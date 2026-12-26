@@ -116,6 +116,8 @@ The dashboards primarily use metrics exposed by:
 
 Metric queries are PromQL-compatible and served by VictoriaMetrics through a Grafana datasource with uid `prometheus`. Queries do not assume raw Kubernetes metrics have a `cluster` label. Loki queries use Fluent Bit labels: `cluster`, `environment`, `namespace`, `workload`, `container`, `source`, `reason`, and `type`.
 
+The screenshots below were taken on a three-node Kind cluster with the demo workload and the controlled failure fixtures installed.
+
 ### Cluster Health
 
 ![Cluster Health dashboard](docs/assets/dashboard-cluster-health.png)
