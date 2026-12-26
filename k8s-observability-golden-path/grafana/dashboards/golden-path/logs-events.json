@@ -164,7 +164,8 @@
             "mean"
           ]
         }
-      }
+      },
+      "interval": "1m"
     },
     {
       "id": 2,
@@ -259,7 +260,8 @@
             "mean"
           ]
         }
-      }
+      },
+      "interval": "1m"
     },
     {
       "id": 3,
@@ -272,16 +274,16 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (namespace,workload) (rate({source=\"container\",namespace=~\"$namespace\",workload=~\"$workload\"}[$__interval]))",
+          "expr": "sort_desc(sum by (namespace,workload) (rate({source=\"container\",namespace=~\"$namespace\",workload=~\"$workload\"}[$__range])))",
           "format": "table",
           "instant": true
         }
       ],
-      "description": "Log volume grouped by namespace and workload.",
+      "description": "Average log lines per second over the selected time range, grouped by namespace and workload.",
       "gridPos": {
         "x": 0,
         "y": 7,
-        "w": 12,
+        "w": 24,
         "h": 7
       },
       "fieldConfig": {
@@ -667,480 +669,6 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Usage"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Value #B"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Remaining"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "countRows": false,
-          "fields": ""
-        },
-        "sortBy": [
-          {
-            "desc": true,
-            "displayName": "Value"
-          }
-        ]
-      },
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "endpoint": true,
-              "instance": true,
-              "job": true,
-              "prometheus": true,
-              "service": true,
-              "uid": true,
-              "container_id": true,
-              "image_id": true,
-              "id": true,
-              "name": true
-            },
-            "renameByName": {
-              "namespace": "Namespace",
-              "workload": "Workload",
-              "pod": "Pod",
-              "container": "Container",
-              "node": "Node",
-              "reason": "Reason",
-              "phase": "Phase",
-              "condition": "Condition",
-              "status": "Status",
-              "deployment": "Deployment",
-              "statefulset": "StatefulSet",
-              "horizontalpodautoscaler": "HPA",
-              "poddisruptionbudget": "PDB",
-              "persistentvolumeclaim": "PVC",
-              "volume": "Volume",
-              "type": "Type",
-              "source": "Source",
-              "Value": "Value",
-              "Value #A": "Usage",
-              "Value #B": "Remaining"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Noisiest Workloads",
-      "type": "table",
-      "datasource": {
-        "type": "loki",
-        "uid": "loki"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "topk(10, sum by (namespace,workload) (rate({source=\"container\",namespace=~\"$namespace\",workload=~\"$workload\"}[$__interval])))",
-          "format": "table",
-          "instant": true
-        }
-      ],
-      "description": "Top workloads by log volume.",
-      "gridPos": {
-        "x": 12,
-        "y": 7,
-        "w": 12,
-        "h": 7
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "cps",
-          "decimals": 2,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Time"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "__name__"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "endpoint"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "instance"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "job"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "prometheus"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "service"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "uid"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "container_id"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "image_id"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "id"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "name"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "namespace"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Namespace"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "workload"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Workload"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "pod"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Pod"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "container"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Container"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "node"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Node"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "reason"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Reason"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "phase"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Phase"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "condition"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Condition"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "status"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Status"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "deployment"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Deployment"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "statefulset"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "StatefulSet"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "horizontalpodautoscaler"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "HPA"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "poddisruptionbudget"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "PDB"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "persistentvolumeclaim"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "PVC"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "volume"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Volume"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "type"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Type"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "source"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Source"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
                 "value": "Value"
               }
             ]
@@ -1148,18 +676,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Value #A"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Usage"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "Value #B"
             },
             "properties": [
@@ -1226,7 +742,7 @@
               "type": "Type",
               "source": "Source",
               "Value": "Value",
-              "Value #A": "Usage",
+              "Value #A": "Value",
               "Value #B": "Remaining"
             }
           }
@@ -1326,7 +842,8 @@
             "mean"
           ]
         }
-      }
+      },
+      "interval": "1m"
     },
     {
       "id": 6,
@@ -1339,10 +856,10 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{source=\"kubernetes-events\",namespace=~\"$namespace\",type=\"Warning\"}"
+          "expr": "{source=\"kubernetes-events\",namespace=~\"$namespace\",type=\"Warning\"} | json message=\"message\" | line_format \"{{ if .message }}{{ .message }}{{ else }}{{ __line__ }}{{ end }}\""
         }
       ],
-      "description": "Raw Kubernetes warning events in reverse chronological order.",
+      "description": "Messages of Kubernetes warning events in reverse chronological order.",
       "gridPos": {
         "x": 0,
         "y": 21,
@@ -1370,7 +887,7 @@
         "showLabels": false,
         "showCommonLabels": false,
         "wrapLogMessage": true,
-        "prettifyLogMessage": true,
+        "prettifyLogMessage": false,
         "enableLogDetails": true,
         "dedupStrategy": "exact",
         "sortOrder": "Descending"
@@ -1387,10 +904,10 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{source=\"container\",namespace=~\"$namespace\",workload=~\"$workload\",container=~\"$container\"} | pod=~\"$pod\""
+          "expr": "{source=\"container\",namespace=~\"$namespace\",workload=~\"$workload\",container=~\"$container\"} | pod=~\"$pod\" | json message=\"message\" | line_format \"{{ if .message }}{{ .message }}{{ else }}{{ __line__ }}{{ end }}\""
         }
       ],
-      "description": "Raw container logs for the selected namespace, workload, pod, and container.",
+      "description": "Container log messages for the selected namespace, workload, pod, and container. Lines without a message field are shown unchanged.",
       "gridPos": {
         "x": 0,
         "y": 30,
@@ -1418,7 +935,7 @@
         "showLabels": false,
         "showCommonLabels": false,
         "wrapLogMessage": true,
-        "prettifyLogMessage": true,
+        "prettifyLogMessage": false,
         "enableLogDetails": true,
         "dedupStrategy": "exact",
         "sortOrder": "Descending"

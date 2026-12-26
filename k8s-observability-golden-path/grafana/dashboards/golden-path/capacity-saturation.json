@@ -369,7 +369,7 @@
       "description": "CPU limits divided by allocatable CPU.",
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 19,
         "w": 6,
         "h": 5
       },
@@ -431,7 +431,7 @@
       "description": "Memory limits divided by allocatable memory.",
       "gridPos": {
         "x": 6,
-        "y": 12,
+        "y": 19,
         "w": 6,
         "h": 5
       },
@@ -510,11 +510,11 @@
               },
               {
                 "color": "yellow",
-                "value": 0.7
+                "value": 0.15
               },
               {
                 "color": "green",
-                "value": 0.9
+                "value": 0.3
               }
             ]
           },
@@ -572,11 +572,11 @@
               },
               {
                 "color": "yellow",
-                "value": 0.7
+                "value": 0.15
               },
               {
                 "color": "green",
-                "value": 0.9
+                "value": 0.3
               }
             ]
           },
@@ -609,7 +609,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(10, golden_path:namespace_cpu_usage{namespace=~\"$namespace\"})",
+          "expr": "topk(10, sum by (namespace) (golden_path:namespace_cpu_usage{namespace=~\"$namespace\"}))",
           "format": "table",
           "instant": true
         }
@@ -617,7 +617,7 @@
       "description": "Highest namespace CPU consumers in the selected namespace scope.",
       "gridPos": {
         "x": 0,
-        "y": 17,
+        "y": 24,
         "w": 12,
         "h": 7
       },
@@ -1105,7 +1105,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(10, golden_path:namespace_memory_usage{namespace=~\"$namespace\"})",
+          "expr": "topk(10, sum by (namespace) (golden_path:namespace_memory_usage{namespace=~\"$namespace\"}))",
           "format": "table",
           "instant": true
         }
@@ -1113,7 +1113,7 @@
       "description": "Highest namespace memory consumers in the selected namespace scope.",
       "gridPos": {
         "x": 12,
-        "y": 17,
+        "y": 24,
         "w": 12,
         "h": 7
       },
@@ -1609,7 +1609,7 @@
       "description": "Highest workload CPU consumers in the selected namespace scope.",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 31,
         "w": 12,
         "h": 7
       },
@@ -2105,7 +2105,7 @@
       "description": "Highest workload memory consumers in the selected namespace scope.",
       "gridPos": {
         "x": 12,
-        "y": 24,
+        "y": 31,
         "w": 12,
         "h": 7
       },
@@ -2593,7 +2593,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_pod_container_info{namespace=~\"$namespace\",container!=\"\"} unless on(namespace,pod,container) kube_pod_container_resource_requests{resource=~\"cpu|memory\"}",
+          "expr": "max by (namespace, pod, container) (kube_pod_container_info{namespace=~\"$namespace\",container!=\"\"}) unless on(namespace,pod,container) kube_pod_container_resource_requests{resource=~\"cpu|memory\"}",
           "format": "table",
           "instant": true
         }
@@ -2601,7 +2601,7 @@
       "description": "Containers missing CPU or memory requests.",
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 38,
         "w": 12,
         "h": 7
       },
@@ -3097,7 +3097,7 @@
       "description": "Containers using more than 80% of configured memory limits.",
       "gridPos": {
         "x": 12,
-        "y": 31,
+        "y": 38,
         "w": 12,
         "h": 7
       },
@@ -3133,7 +3133,8 @@
               "title": "Logs & Events",
               "url": "/d/golden-path-logs-events?var-namespace=${__data.fields.Namespace}&${__url_time_range}"
             }
-          ]
+          ],
+          "noValue": "None"
         },
         "overrides": [
           {
@@ -3603,7 +3604,7 @@
       "description": "Count of pods marked unschedulable by the scheduler.",
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 19,
         "w": 6,
         "h": 5
       },
@@ -3660,13 +3661,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "golden_path:pvc_usage_ratio{namespace=~\"$namespace\"}",
+          "expr": "max by (namespace, persistentvolumeclaim) (golden_path:pvc_usage_ratio{namespace=~\"$namespace\"})",
           "format": "table",
           "instant": true
         },
         {
           "refId": "B",
-          "expr": "kubelet_volume_stats_available_bytes{namespace=~\"$namespace\"}",
+          "expr": "max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_available_bytes{namespace=~\"$namespace\"})",
           "format": "table",
           "instant": true
         }
@@ -3674,7 +3675,7 @@
       "description": "PVC usage ratio and remaining bytes from kubelet volume stats. N/A on Kind when kubelet_volume_stats_* is not emitted by the local storage setup.",
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 45,
         "w": 24,
         "h": 8
       },
@@ -4063,6 +4064,10 @@
               {
                 "id": "displayName",
                 "value": "Usage"
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
               }
             ]
           },
@@ -4075,6 +4080,10 @@
               {
                 "id": "displayName",
                 "value": "Remaining"
+              },
+              {
+                "id": "unit",
+                "value": "bytes"
               }
             ]
           }
@@ -4099,6 +4108,10 @@
         ]
       },
       "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
         {
           "id": "organize",
           "options": {
@@ -4161,7 +4174,7 @@
       "description": "Count of active disk, memory, or PID pressure conditions across nodes.",
       "gridPos": {
         "x": 18,
-        "y": 12,
+        "y": 19,
         "w": 6,
         "h": 5
       },
@@ -4205,6 +4218,196 @@
         "justifyMode": "auto",
         "showPercentChange": false,
         "percentChangeColorMode": "standard"
+      }
+    },
+    {
+      "id": 18,
+      "title": "Node Filesystem Usage",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (nodename, device) ((1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs|overlay|squashfs\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|overlay|squashfs\"}) * on(instance) group_left(nodename) node_uname_info)",
+          "legendFormat": "{{nodename}} {{device}}"
+        }
+      ],
+      "description": "Used share of each node filesystem reported by node-exporter.",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.7
+              },
+              {
+                "color": "red",
+                "value": 0.85
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "gradientMode": "none",
+            "spanNulls": false,
+            "insertNulls": false,
+            "showPoints": "never",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "axisCenteredZero": false,
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ]
+        }
+      }
+    },
+    {
+      "id": 19,
+      "title": "Node Network Traffic",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (nodename) (rate(node_network_receive_bytes_total{device!~\"lo|veth.*|cali.*|cni.*|lxc.*\"}[5m]) * on(instance) group_left(nodename) node_uname_info)",
+          "legendFormat": "{{nodename}} receive"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (nodename) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|cali.*|cni.*|lxc.*\"}[5m]) * on(instance) group_left(nodename) node_uname_info)",
+          "legendFormat": "{{nodename}} transmit"
+        }
+      ],
+      "description": "Bytes received and transmitted per second by each node, excluding loopback and pod interfaces.",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "gradientMode": "none",
+            "spanNulls": false,
+            "insertNulls": false,
+            "showPoints": "never",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "axisCenteredZero": false,
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ]
+        }
       }
     }
   ],

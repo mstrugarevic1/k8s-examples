@@ -6,6 +6,7 @@ kubectl -n "$NAMESPACE" rollout status deploy/victoria-metrics-k8s-stack-grafana
 kubectl -n "$NAMESPACE" rollout status deploy/victoria-metrics-k8s-stack-kube-state-metrics --timeout=10m
 kubectl -n "$NAMESPACE" rollout status daemonset/victoria-metrics-k8s-stack-prometheus-node-exporter --timeout=10m
 kubectl -n "$NAMESPACE" rollout status daemonset/fluent-bit --timeout=10m
+kubectl -n "$NAMESPACE" rollout status deploy/fluent-bit-events --timeout=10m
 if [[ "$PROFILE" == production ]]; then
   kubectl -n "$NAMESPACE" rollout status statefulset/vmstorage-vm --timeout=10m
   kubectl -n "$NAMESPACE" rollout status deploy/vminsert-vm --timeout=10m

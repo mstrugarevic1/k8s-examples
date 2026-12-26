@@ -12,7 +12,7 @@ DASH_DIR = Path("grafana/dashboards/golden-path")
 PROM_UID = "prometheus"
 LOKI_UID = "loki"
 GRID_WIDTH = 24
-SUPPORTED_PANEL_TYPES = {"stat", "timeseries", "gauge", "table", "logs"}
+SUPPORTED_PANEL_TYPES = {"stat", "timeseries", "gauge", "bargauge", "table", "logs"}
 EXPECTED_DASHBOARDS = {
     "cluster-health.json": ("golden-path-cluster-health", "Cluster Health"),
     "workload-health.json": ("golden-path-workload-health", "Workload Health"),
@@ -188,13 +188,20 @@ def validate_panels(path, data):
             visible_rects.append(rect)
 
 
-def live_check(prom_url, loki_url, expected_file=None):
+def load_expected(expected_file):
     expected = set()
-    if expected_file:
-        for line in Path(expected_file).read_text().splitlines():
-            line = line.strip()
-            if line.startswith("- "):
-                expected.add(line[2:].strip())
+    for line in Path(expected_file).read_text().splitlines():
+        line = line.strip()
+        if line.startswith("- "):
+            expected.add(line[2:].strip())
+    titles = {panel.get("title") for _, data in dashboards() for panel, _ in iter_panels(data.get("panels", []))}
+    missing = sorted(expected - titles)
+    if missing:
+        raise SystemExit(f"{expected_file} lists panels that do not exist: {', '.join(missing)}")
+    return expected
+
+
+def live_check(prom_url, loki_url, expected):
     failures = []
     for path, dash, panel, panel_type, ds, raw_expr in targets():
         expr = substitute(raw_expr)
@@ -219,8 +226,9 @@ def main():
     parser.add_argument("--expected")
     args = parser.parse_args()
     static_check()
+    expected = load_expected(args.expected) if args.expected else set()
     if not args.static:
-        live_check(args.prom_url, args.loki_url, args.expected)
+        live_check(args.prom_url, args.loki_url, expected)
 
 
 if __name__ == "__main__":

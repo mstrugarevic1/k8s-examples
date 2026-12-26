@@ -11,7 +11,7 @@ The workload may be unavailable.
 kubectl -n <namespace> describe pod <pod>
 kubectl -n <namespace> logs <pod> -c <container> --previous
 ```
-LogQL: `{namespace="<namespace>",pod="<pod>"} |~ "(?i)error|panic|fatal"`
+LogQL: `{namespace="<namespace>"} | pod="<pod>" |~ "(?i)error|panic|fatal"`
 
 ## Likely causes
 Bad config, missing dependency, failed startup, or image bug.

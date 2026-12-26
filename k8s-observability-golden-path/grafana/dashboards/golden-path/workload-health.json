@@ -108,7 +108,7 @@
       ],
       "description": "Desired and available deployment replicas for the selected workload.",
       "gridPos": {
-        "x": 0,
+        "x": 12,
         "y": 4,
         "w": 12,
         "h": 7
@@ -181,7 +181,7 @@
     {
       "id": 2,
       "title": "Readiness Ratio",
-      "type": "gauge",
+      "type": "bargauge",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -190,16 +190,16 @@
         {
           "refId": "A",
           "expr": "golden_path:workload_readiness_ratio{namespace=\"$namespace\",workload=~\"$workload\"}",
-          "legendFormat": "{{namespace}} / {{workload}}",
+          "legendFormat": "{{workload}}",
           "instant": true
         }
       ],
-      "description": "Available replicas divided by desired replicas for the selected workload.",
+      "description": "Ready pods divided by total pods for each selected workload.",
       "gridPos": {
         "x": 0,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "y": 4,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -235,9 +235,19 @@
           ],
           "fields": ""
         },
-        "orientation": "auto",
-        "showThresholdLabels": true,
-        "showThresholdMarkers": true
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "color",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizWidth": 8,
+        "minVizHeight": 16,
+        "maxVizHeight": 300,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
       }
     },
     {
@@ -251,16 +261,16 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "golden_path:workload_unavailable_replicas{namespace=\"$namespace\",workload=~\"$workload\"} > 0",
+          "expr": "golden_path:workload_unavailable_replicas{namespace=\"$namespace\",workload=~\"$workload\"} > 0 or on() vector(0)",
           "instant": true,
           "legendFormat": "{{namespace}} / {{workload}}"
         }
       ],
       "description": "Unavailable replicas for the selected workload.",
       "gridPos": {
-        "x": 6,
+        "x": 0,
         "y": 0,
-        "w": 6,
+        "w": 8,
         "h": 4
       },
       "fieldConfig": {
@@ -316,16 +326,16 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_pod_container_status_waiting_reason{namespace=\"$namespace\",pod=~\"$pod\",container=~\"$container\",reason=\"CrashLoopBackOff\"} == 1",
+          "expr": "kube_pod_container_status_waiting_reason{namespace=\"$namespace\",pod=~\"$pod\",container=~\"$container\",reason=\"CrashLoopBackOff\"} == 1 or on() vector(0)",
           "instant": true,
           "legendFormat": "{{pod}} / {{container}}"
         }
       ],
       "description": "Containers currently waiting because of CrashLoopBackOff.",
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 0,
-        "w": 6,
+        "w": 8,
         "h": 4
       },
       "fieldConfig": {
@@ -372,7 +382,7 @@
     },
     {
       "id": 5,
-      "title": "Restart Rate by Pod",
+      "title": "Restarts by Pod (1h)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -381,21 +391,21 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (pod) (golden_path:pod_restart_rate{namespace=\"$namespace\",pod=~\"$pod\"})",
+          "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\",pod=~\"$pod\"}[1h]))",
           "legendFormat": "{{pod}}"
         }
       ],
-      "description": "Recent restart rate grouped by pod.",
+      "description": "Container restarts over the last hour grouped by pod.",
       "gridPos": {
-        "x": 12,
-        "y": 4,
+        "x": 0,
+        "y": 11,
         "w": 12,
         "h": 7
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
-          "decimals": 2,
+          "unit": "short",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -476,16 +486,16 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_pod_container_status_last_terminated_reason{namespace=\"$namespace\",pod=~\"$pod\",container=~\"$container\",reason=\"OOMKilled\"} == 1",
+          "expr": "kube_pod_container_status_last_terminated_reason{namespace=\"$namespace\",pod=~\"$pod\",container=~\"$container\",reason=\"OOMKilled\"} == 1 or on() vector(0)",
           "instant": true,
           "legendFormat": "{{pod}} / {{container}}"
         }
       ],
       "description": "Containers whose last termination reason was OOMKilled.",
       "gridPos": {
-        "x": 18,
+        "x": 16,
         "y": 0,
-        "w": 6,
+        "w": 8,
         "h": 4
       },
       "fieldConfig": {
@@ -548,7 +558,7 @@
       "description": "CPU usage divided by requested CPU, grouped by pod.",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 18,
         "w": 12,
         "h": 7
       },
@@ -650,7 +660,7 @@
       "description": "Memory working set divided by request and limit, grouped by pod.",
       "gridPos": {
         "x": 12,
-        "y": 11,
+        "y": 18,
         "w": 12,
         "h": 7
       },
@@ -740,7 +750,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_pod_status_ready{namespace=\"$namespace\",pod=~\"$pod\",condition=\"false\"} == 1",
+          "expr": "max by (namespace, pod) (kube_pod_status_ready{namespace=\"$namespace\",pod=~\"$pod\",condition=\"false\"}) == 1",
           "format": "table",
           "instant": true
         }
@@ -748,7 +758,7 @@
       "description": "Pods reporting Ready=false in the selected scope.",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 25,
         "w": 12,
         "h": 7
       },
@@ -764,7 +774,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "None"
         },
         "overrides": [
           {
@@ -1226,15 +1237,15 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "time() - kube_deployment_created{namespace=\"$namespace\",deployment=~\"$workload\"}",
+          "expr": "time() - max by (namespace, owner_name) (kube_replicaset_created{namespace=\"$namespace\"} * on(namespace, replicaset) group_left(owner_name) kube_replicaset_owner{namespace=\"$namespace\",owner_kind=\"Deployment\",owner_name=~\"$workload\"})",
           "format": "table",
           "instant": true
         }
       ],
-      "description": "Age of matching deployments in seconds.",
+      "description": "Time since the newest ReplicaSet of each matching Deployment was created.",
       "gridPos": {
         "x": 12,
-        "y": 18,
+        "y": 25,
         "w": 12,
         "h": 7
       },
@@ -1695,7 +1706,8 @@
               "source": "Source",
               "Value": "Value",
               "Value #A": "Usage",
-              "Value #B": "Remaining"
+              "Value #B": "Remaining",
+              "owner_name": "Deployment"
             }
           }
         }
@@ -1712,7 +1724,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_horizontalpodautoscaler_status_condition{namespace=\"$namespace\",horizontalpodautoscaler=~\"$workload\",condition=\"ScalingLimited\",status=\"true\"}",
+          "expr": "max by (namespace, horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_condition{namespace=\"$namespace\",horizontalpodautoscaler=~\"$workload\",condition=\"ScalingLimited\",status=\"true\"}) == 1",
           "format": "table",
           "instant": true
         }
@@ -1720,7 +1732,7 @@
       "description": "HorizontalPodAutoscalers currently reporting ScalingLimited.",
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 32,
         "w": 12,
         "h": 7
       },
@@ -1736,7 +1748,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "None"
         },
         "overrides": [
           {
@@ -2198,7 +2211,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_poddisruptionbudget_status_pod_disruptions_allowed{namespace=\"$namespace\",poddisruptionbudget=~\"$workload\"}",
+          "expr": "max by (namespace, poddisruptionbudget) (kube_poddisruptionbudget_status_pod_disruptions_allowed{namespace=\"$namespace\",poddisruptionbudget=~\"$workload\"})",
           "format": "table",
           "instant": true
         }
@@ -2206,7 +2219,7 @@
       "description": "Allowed disruptions for matching PodDisruptionBudgets.",
       "gridPos": {
         "x": 12,
-        "y": 25,
+        "y": 32,
         "w": 12,
         "h": 7
       },
@@ -2672,6 +2685,103 @@
           }
         }
       ]
+    },
+    {
+      "id": 13,
+      "title": "CPU Throttling",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\",pod=~\"$pod\",container=~\"$container\",container!=\"\"}[5m])) / clamp_min(sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=\"$namespace\",pod=~\"$pod\",container=~\"$container\",container!=\"\"}[5m])), 0.001)",
+          "legendFormat": "{{pod}}"
+        }
+      ],
+      "description": "Share of CPU scheduling periods in which the pod was throttled. Only containers with a CPU limit report it.",
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.7
+              },
+              {
+                "color": "red",
+                "value": 0.85
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "barAlignment": 0,
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "gradientMode": "none",
+            "spanNulls": false,
+            "insertNulls": false,
+            "showPoints": "never",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisColorMode": "text",
+            "axisBorderShow": false,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "axisCenteredZero": false,
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ]
+        }
+      }
     }
   ],
   "description": "Golden Path workload health detail for selected namespace, workload, pod, and container.",

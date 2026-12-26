@@ -14,10 +14,10 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "Fluent Bit is dropping output records"
-            description: "Fluent Bit has dropped output records for more than 10 minutes."
+            summary: "{{ $labels.job }} is dropping output records"
+            description: "{{ $labels.job }} on pod {{ $labels.pod }} has dropped output records for more than 10 minutes."
             impact: "Container logs or Kubernetes Events may be missing from Loki."
-            dashboard_url: "http://victoria-metrics-k8s-stack-grafana.__NAMESPACE__.svc.cluster.local/d/golden-path-stack-health"
+            dashboard_url: "__GRAFANA_URL__/d/golden-path-stack-health"
             runbook: "runbooks/FluentBitDroppingRecords.md"
 
         - alert: FluentBitOutputRetriesSustained
@@ -26,10 +26,10 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "Fluent Bit output retries are sustained"
-            description: "Fluent Bit is retrying output delivery, usually because Loki is slow or unavailable."
+            summary: "{{ $labels.job }} output retries are sustained"
+            description: "{{ $labels.job }} on pod {{ $labels.pod }} is retrying output delivery, usually because Loki is slow or unavailable."
             impact: "Log delivery latency increases and buffers may fill if the condition continues."
-            dashboard_url: "http://victoria-metrics-k8s-stack-grafana.__NAMESPACE__.svc.cluster.local/d/golden-path-stack-health"
+            dashboard_url: "__GRAFANA_URL__/d/golden-path-stack-health"
             runbook: "runbooks/FluentBitOutputRetriesSustained.md"
 
         - alert: LokiDiscardingRecords
@@ -41,7 +41,7 @@ spec:
             summary: "Loki is discarding records"
             description: "Loki has discarded log samples for more than 10 minutes."
             impact: "Some logs or Kubernetes Events are not searchable."
-            dashboard_url: "http://victoria-metrics-k8s-stack-grafana.__NAMESPACE__.svc.cluster.local/d/golden-path-stack-health"
+            dashboard_url: "__GRAFANA_URL__/d/golden-path-stack-health"
             runbook: "runbooks/LokiDiscardingRecords.md"
 
         - alert: LokiIngestionFailures
@@ -53,7 +53,7 @@ spec:
             summary: "Loki ingestion requests are failing"
             description: "Loki push endpoints are returning 5xx responses."
             impact: "Fluent Bit may retry or drop logs, leaving gaps in Grafana."
-            dashboard_url: "http://victoria-metrics-k8s-stack-grafana.__NAMESPACE__.svc.cluster.local/d/golden-path-stack-health"
+            dashboard_url: "__GRAFANA_URL__/d/golden-path-stack-health"
             runbook: "runbooks/LokiIngestionFailures.md"
 
         - alert: GoldenPathPersistentVolumeAlmostFull
@@ -65,5 +65,5 @@ spec:
             summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is almost full"
             description: "PVC usage has stayed above 85 percent for more than 15 minutes."
             impact: "VictoriaMetrics, Loki, Grafana or workloads may fail writes if the volume fills."
-            dashboard_url: "http://victoria-metrics-k8s-stack-grafana.__NAMESPACE__.svc.cluster.local/d/golden-path-cluster-health"
+            dashboard_url: "__GRAFANA_URL__/d/golden-path-cluster-health"
             runbook: "runbooks/GoldenPathPersistentVolumeAlmostFull.md"
